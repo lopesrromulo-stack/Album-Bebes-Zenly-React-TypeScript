@@ -34,7 +34,7 @@ function errorText(e: unknown): string | undefined {
 }
 async function api<T>(route: 'session' | 'status',body: object): Promise<T>{
  const unavailable=()=>Object.assign(Error(),{info:'Servidor de pagamento indisponível. A compra não foi iniciada.'})
- let serverOrigin=(import.meta.env.VITE_CHECKOUT_API_ORIGIN || '').trim().replace(/\/$/,'')
+ let serverOrigin=(import.meta.env.VITE_CHECKOUT_API_ORIGIN || (location.origin === 'https://albuns-bebes.zenly.cloud' ? 'https://album-bebes-checkout.prumo-operacao-14dc48.workers.dev' : '')).trim().replace(/\/$/,'')
  if(!serverOrigin){
   const config=await fetch(new URL('checkout-config.json',document.baseURI),{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).catch(()=>null)
   serverOrigin=config?.apiOrigin || ''
