@@ -7,6 +7,13 @@ import { wireCheckout } from './payment'
 const root = createRoot(document.getElementById('root')!)
 flushSync(() => root.render(<App />))
 
+const albumImages = 'https://raw.githubusercontent.com/lopesrromulo-stack/Album-Bebes-Zenly-React-TypeScript/225a04868d82b9d08d751cbc213979e1eba808f7/public/images/'
+document.querySelectorAll<HTMLImageElement>('#root img[src^="images/"]').forEach(img => {
+  const file = img.getAttribute('src')!.slice(7)
+  if (/^[\w-]+\.(jpg|png)$/.test(file)) img.src = albumImages + file
+})
+
+
   var d=new Date();
   document.getElementById('urgency-date')!.textContent=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
 
