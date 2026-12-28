@@ -33,12 +33,16 @@ function errorText(e: unknown): string | undefined {
  return e instanceof Error && 'info' in e && typeof e.info === 'string' ? e.info : undefined
 }
 async function api<T>(route: 'session' | 'status',body: object): Promise<T>{
- const config=await fetch(new URL('checkout-config.json',document.baseURI),{cache:'no-store'})
- const serverOrigin: unknown=config.ok?(await config.json()).apiOrigin:null
- if(typeof serverOrigin!=='string'){
-  throw Object.assign(Error(),{info:'O pagamento ainda está sendo configurado.'})
+ const unavailable=()=>Object.assign(Error(),{info:'Servidor de pagamento indisponível. A compra não foi iniciada.'})
+ let serverOrigin=(import.meta.env.VITE_CHECKOUT_API_ORIGIN || '').trim().replace(/\/$/,'')
+ if(!serverOrigin){
+  const config=await fetch(new URL('checkout-config.json',document.baseURI),{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).catch(()=>null)
+  serverOrigin=config?.apiOrigin || ''
  }
+ if(!serverOrigin && location.hostname==='api.zenly.dev')throw Object.assign(Error(),{info:'Prévia da Zenly sem servidor de pagamento conectado.'})
+ if(serverOrigin && (!serverOrigin.startsWith('https://') || new URL(serverOrigin).origin!==serverOrigin))throw unavailable()
  const r=await fetch(serverOrigin+'/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(35000)})
+ if(!r.headers.get('content-type')?.includes('application/json') || [404,405].includes(r.status))throw unavailable()
  const json=await r.json()
  if(!r.ok)throw Object.assign(Error(),{info:json.error})
  return json as T
