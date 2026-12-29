@@ -1,4 +1,6 @@
 export default function App(){
+ if(window.location.pathname==='/obrigado') return <main className="thank-you"><article className="thank-you-card"><span className="thank-you-check" aria-hidden="true">✓</span><p className="thank-you-eyebrow">PAGAMENTO CONFIRMADO</p><h1>Obrigado pela sua compra!</h1><p className="thank-you-copy">Seu acesso aos Álbuns do Bebê já está pronto. Toque no botão abaixo para abrir o material.</p><img className="thank-you-image" src="images/1787178422_895d83273f01.jpg" alt="20 modelos de álbuns do bebê para preencher" /><a className="thank-you-button" href="https://drive.google.com/drive/folders/1DFU-JiBJnEtkmSEmIze9RMq1XCnbWcpW?usp=sharing" target="_blank" rel="noreferrer">ACESSAR MEUS ÁLBUNS</a><p className="thank-you-footnote">Você pode guardar este link para voltar ao material quando quiser.</p></article></main>
+
  return (
 <div>
   <div className="topbar">⚡ Desconto só <b>HOJE</b> nessa página <b id="urgency-date">28/12/2026</b></div>

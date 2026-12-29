@@ -66,7 +66,7 @@ async function status(id: string,v: number,plan: Plan,n=0){
  try{
   const result=await api<SessionStatus>('status',{id})
   if(v!==version)return
-  if(result.paid)return message('Pagamento confirmado pela Stripe. Seu acesso será enviado para o número informado.')
+if(result.paid){window.location.assign('/obrigado');return}
   if(result.expired)return message('A sessão expirou.',()=>start(plan),'Reiniciar')
   message('Aguardando confirmação da Stripe. Não repita o pagamento.',n>=10?()=>status(id,v,plan):null,'Consultar novamente')
   if(n<10)timer=setTimeout(()=>status(id,v,plan,n+1),3000)
