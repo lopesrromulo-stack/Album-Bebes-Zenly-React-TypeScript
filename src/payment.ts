@@ -29,12 +29,36 @@ function sdk(){
  })
  return loading
 }
+const checkoutOrigin=(import.meta.env.VITE_CHECKOUT_API_ORIGIN || (location.origin === 'https://albuns-bebes.zenly.cloud' ? 'https://album-bebes-checkout.prumo-operacao-14dc48.workers.dev' : '')).trim().replace(/\/$/,'')
+function prepareCheckout(){
+ if(!loading && checkoutOrigin.startsWith('https://')){
+  const hint=document.createElement('link')
+  hint.rel='preconnect'
+  hint.crossOrigin='anonymous'
+  hint.href=checkoutOrigin
+  document.head.append(hint)
+ }
+ void sdk().catch(()=>{})
+}
+const offers=document.getElementById('pacotes')
+if(offers && 'IntersectionObserver' in window){
+ const watcher=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){
+   watcher.disconnect()
+   prepareCheckout()
+  }
+ },{rootMargin:'1000px 0px'})
+ watcher.observe(offers)
+}
+document.querySelectorAll('a[href="#pacotes"],#buy,#buy2').forEach(el=>{
+ for(const event of ['pointerdown','focus','pointerenter']) el.addEventListener(event,prepareCheckout,{once:true,passive:true})
+})
 function errorText(e: unknown): string | undefined {
  return e instanceof Error && 'info' in e && typeof e.info === 'string' ? e.info : undefined
 }
 async function api<T>(route: 'session' | 'status',body: object): Promise<T>{
  const unavailable=()=>Object.assign(Error(),{info:'Servidor de pagamento indisponível. A compra não foi iniciada.'})
- let serverOrigin=(import.meta.env.VITE_CHECKOUT_API_ORIGIN || (location.origin === 'https://albuns-bebes.zenly.cloud' ? 'https://album-bebes-checkout.prumo-operacao-14dc48.workers.dev' : '')).trim().replace(/\/$/,'')
+ let serverOrigin=checkoutOrigin
  if(!serverOrigin){
   const config=await fetch(new URL('checkout-config.json',document.baseURI),{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).catch(()=>null)
   serverOrigin=config?.apiOrigin || ''
@@ -79,10 +103,9 @@ async function start(p: Plan){
  if(!box.open)box.showModal()
  box.scrollTop=0
  message('Preparando o checkout seguro…')
+ notice.setAttribute('role','status')
  try{
-  const session=await api<Session>('session',{plan:p,tracking:params})
-  if(v!==version)return
-  await sdk()
+  const [session]=await Promise.all([api<Session>('session',{plan:p,tracking:params}),sdk()])
   if(v!==version)return
   const stripe=window.Stripe!(session.publicKey)
   const ui=await stripe.createEmbeddedCheckoutPage({clientSecret:session.clientSecret,onComplete:()=>status(session.id,v,p)})
